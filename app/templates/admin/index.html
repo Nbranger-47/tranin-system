@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}系统管理 - 培训管理系统{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+<li class="breadcrumb-item active">系统管理</li>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h4>系统管理</h4>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4 mb-3">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-people" style="font-size: 48px; color: #667eea;"></i>
+                <h2 class="mt-3">{{ total_users }}</h2>
+                <p class="text-muted">系统用户</p>
+                <a href="{{ url_for('admin.users') }}" class="btn btn-outline-primary">用户管理</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-journal-text" style="font-size: 48px; color: #28a745;"></i>
+                <h2 class="mt-3">{{ total_trainings }}</h2>
+                <p class="text-muted">培训总数</p>
+                <a href="{{ url_for('admin.trainings') }}" class="btn btn-outline-success">培训管理</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-person-check" style="font-size: 48px; color: #17a2b8;"></i>
+                <h2 class="mt-3">{{ total_enrollments }}</h2>
+                <p class="text-muted">报名总数</p>
+                <a href="{{ url_for('admin.enrollments') }}" class="btn btn-outline-info">报名明细</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="bi bi-gear me-2"></i>快捷操作
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('admin.create_user') }}" class="btn btn-primary">
+                        <i class="bi bi-person-plus me-2"></i>创建用户
+                    </a>
+                    <a href="{{ url_for('admin.departments') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-building me-2"></i>部门管理
+                    </a>
+                    <a href="{{ url_for('report.export_trainings') }}" class="btn btn-outline-info">
+                        <i class="bi bi-download me-2"></i>导出培训数据
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="bi bi-info-circle me-2"></i>系统信息
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless mb-0">
+                    <tr>
+                        <td class="text-muted">系统名称</td>
+                        <td>培训管理系统</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">技术架构</td>
+                        <td>Flask + SQLite</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">当前版本</td>
+                        <td>1.0.0</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

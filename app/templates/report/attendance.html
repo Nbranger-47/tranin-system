@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}培训签到表 - 培训管理系统{% endblock %}
+
+{% block extra_css %}
+<style>
+    @media print {
+        .sidebar, .top-navbar, .no-print {
+            display: none !important;
+        }
+        .main-content {
+            margin-left: 0 !important;
+        }
+        .content-wrapper {
+            padding: 0 !important;
+        }
+        .card {
+            box-shadow: none !important;
+            border: 1px solid #dee2e6 !important;
+        }
+    }
+    
+    .attendance-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    
+    .attendance-header h2 {
+        margin-bottom: 10px;
+    }
+    
+    .attendance-info {
+        margin-bottom: 20px;
+    }
+    
+    .signature-cell {
+        height: 60px;
+        border-bottom: 1px solid #dee2e6;
+    }
+</style>
+{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+<li class="breadcrumb-item"><a href="{{ url_for('report.index') }}">统计报表</a></li>
+<li class="breadcrumb-item active">培训签到表</li>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-body">
+        <div class="no-print mb-3">
+            <button onclick="window.print()" class="btn btn-primary">
+                <i class="bi bi-printer me-2"></i>打印签到表
+            </button>
+            <a href="{{ url_for('report.export_enrollments', training_id=training.id) }}" class="btn btn-outline-info">
+                <i class="bi bi-download me-2"></i>导出Excel
+            </a>
+        </div>
+        
+        <div class="attendance-header">
+            <h2>培 训 签 到 表</h2>
+            <p class="text-muted">{{ training.title }}</p>
+        </div>
+        
+        <div class="attendance-info">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>培训时间：</strong>{{ training.start_date }} 至 {{ training.end_date }}</p>
+                    <p><strong>培训地点：</strong>{{ training.location or '待定' }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>讲师/机构：</strong>{{ training.instructor or '待定' }}</p>
+                    <p><strong>报名人数：</strong>{{ enrollments|length }} 人</p>
+                </div>
+            </div>
+        </div>
+        
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th style="width: 50px;">序号</th>
+                    <th style="width: 100px;">姓名</th>
+                    <th style="width: 120px;">部门</th>
+                    <th style="width: 100px;">职位</th>
+                    <th style="width: 120px;">联系电话</th>
+                    <th>签名</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for enrollment in enrollments %}
+                <tr>
+                    <td class="text-center">{{ loop.index }}</td>
+                    <td>{{ enrollment.user.name }}</td>
+                    <td>{{ enrollment.user.department or '-' }}</td>
+                    <td>{{ enrollment.user.position or '-' }}</td>
+                    <td>{{ enrollment.user.phone or '-' }}</td>
+                    <td class="signature-cell"></td>
+                </tr>
+                {% endfor %}
+                {% if enrollments|length == 0 %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-4">暂无报名人员</td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+        
+        <div class="mt-4">
+            <div class="row">
+                <div class="col-md-6">
+                    <p>培训负责人签字：________________</p>
+                </div>
+                <div class="col-md-6 text-end">
+                    <p>日期：________________</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}审批培训 - 培训管理系统{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+<li class="breadcrumb-item"><a href="{{ url_for('approval.list') }}">待审批列表</a></li>
+<li class="breadcrumb-item active">审批</li>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-journal-text me-2"></i>培训详情
+            </div>
+            <div class="card-body">
+                <h5 class="mb-3">{{ training.title }}</h5>
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <p class="mb-2">
+                            <i class="bi bi-tag me-2 text-muted"></i>
+                            <strong>培训类型：</strong>{{ training.get_type_display() }}
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="mb-2">
+                            <i class="bi bi-folder me-2 text-muted"></i>
+                            <strong>培训分类：</strong>{{ training.category or '未分类' }}
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <p class="mb-2">
+                            <i class="bi bi-calendar me-2 text-muted"></i>
+                            <strong>培训时间：</strong>{{ training.start_date }} 至 {{ training.end_date }}
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="mb-2">
+                            <i class="bi bi-geo-alt me-2 text-muted"></i>
+                            <strong>培训地点：</strong>{{ training.location or '待定' }}
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <p class="mb-2">
+                            <i class="bi bi-person-badge me-2 text-muted"></i>
+                            <strong>讲师/机构：</strong>{{ training.instructor or '待定' }}
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="mb-2">
+                            <i class="bi bi-people me-2 text-muted"></i>
+                            <strong>人数限制：</strong>
+                            {% if training.max_participants == 0 %}不限
+                            {% else %}{{ training.max_participants }} 人{% endif %}
+                        </p>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <div class="mb-3">
+                    <strong>培训内容描述：</strong>
+                    <div class="mt-2">{{ training.description or '暂无描述' }}</div>
+                </div>
+                
+                <div class="text-muted">
+                    <small>
+                        <i class="bi bi-person me-1"></i>申请人：{{ training.applicant.name }} | 
+                        <i class="bi bi-clock me-1"></i>申请时间：{{ training.created_at.strftime('%Y-%m-%d %H:%M') }}
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-check2-square me-2"></i>审批操作
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="mb-3">
+                        <label class="form-label">{{ form.status.label.text }} <span class="text-danger">*</span></label>
+                        {{ form.status(class="form-select") }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">{{ form.comment.label.text }}</label>
+                        {{ form.comment(class="form-control", rows=4, placeholder="请输入审批意见（驳回时必填）") }}
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg me-2"></i>提交审批
+                        </button>
+                        <a href="{{ url_for('approval.list') }}" class="btn btn-outline-secondary">取消</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

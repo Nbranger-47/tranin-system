@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}培训列表报表 - 培训管理系统{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+<li class="breadcrumb-item"><a href="{{ url_for('report.index') }}">报表中心</a></li>
+<li class="breadcrumb-item active">培训列表</li>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h4>培训列表报表</h4>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">开始日期</label>
+                <input type="date" name="start_date" class="form-control" value="{{ start_date }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">结束日期</label>
+                <input type="date" name="end_date" class="form-control" value="{{ end_date }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">状态</label>
+                <select name="status" class="form-select">
+                    <option value="">全部</option>
+                    <option value="draft" {% if status == 'draft' %}selected{% endif %}>草稿</option>
+                    <option value="pending" {% if status == 'pending' %}selected{% endif %}>待审批</option>
+                    <option value="approved" {% if status == 'approved' %}selected{% endif %}>已通过</option>
+                    <option value="rejected" {% if status == 'rejected' %}selected{% endif %}>已驳回</option>
+                    <option value="completed" {% if status == 'completed' %}selected{% endif %}>已完成</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary me-2">
+                    <i class="bi bi-search"></i> 查询
+                </button>
+                <a href="{{ url_for('report.training_list') }}" class="btn btn-outline-secondary">重置</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span>培训列表 (共 {{ trainings|length }} 条)</span>
+        <a href="{{ url_for('report.export_trainings') }}" class="btn btn-success btn-sm">
+            <i class="bi bi-download"></i> 导出Excel
+        </a>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>序号</th>
+                        <th>培训标题</th>
+                        <th>培训类型</th>
+                        <th>培训分类</th>
+                        <th>培训时间</th>
+                        <th>培训地点</th>
+                        <th>讲师/机构</th>
+                        <th>状态</th>
+                        <th>报名人数</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for training in trainings %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ training.title }}</td>
+                        <td>{{ training.get_type_display() }}</td>
+                        <td>{{ training.category or '-' }}</td>
+                        <td>{{ training.start_date }} ~ {{ training.end_date }}</td>
+                        <td>{{ training.location or '-' }}</td>
+                        <td>{{ training.instructor or '-' }}</td>
+                        <td>
+                            {% if training.status == 'draft' %}
+                            <span class="badge bg-secondary">草稿</span>
+                            {% elif training.status == 'pending' %}
+                            <span class="badge bg-warning">待审批</span>
+                            {% elif training.status == 'approved' %}
+                            <span class="badge bg-success">已通过</span>
+                            {% elif training.status == 'rejected' %}
+                            <span class="badge bg-danger">已驳回</span>
+                            {% elif training.status == 'completed' %}
+                            <span class="badge bg-info">已完成</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ training.get_enrolled_count() }}/{{ training.max_participants or '不限' }}</td>
+                        <td>
+                            <a href="{{ url_for('training.detail', id=training.id) }}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            {% if training.status == 'approved' %}
+                            <a href="{{ url_for('report.attendance_sheet', training_id=training.id) }}" class="btn btn-sm btn-outline-success" title="签到表">
+                                <i class="bi bi-clipboard-check"></i>
+                            </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="10" class="text-center text-muted py-4">暂无培训数据</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

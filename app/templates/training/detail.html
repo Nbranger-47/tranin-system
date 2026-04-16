@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+
+{% block title %}{{ training.title }} - 培训管理系统{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+<li class="breadcrumb-item"><a href="{{ url_for('training.list') }}">培训列表</a></li>
+<li class="breadcrumb-item active">{{ training.title }}</li>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>培训详情</span>
+                <span class="badge status-{{ training.status }} fs-6">
+                    {{ training.get_status_display() }}
+                </span>
+            </div>
+            <div class="card-body">
+                <h4 class="mb-4">{{ training.title }}</h4>
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <p class="mb-2">
+                            <i class="bi bi-tag me-2 text-muted"></i>
+                            <strong>培训类型：</strong>{{ training.get_type_display() }}
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="mb-2">
+                            <i class="bi bi-folder me-2 text-muted"></i>
+                            <strong>培训分类：</strong>{{ training.category or '未分类' }}
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <p class="mb-2">
+                            <i class="bi bi-calendar me-2 text-muted"></i>
+                            <strong>培训时间：</strong>{{ training.start_date }} 至 {{ training.end_date }}
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="mb-2">
+                            <i class="bi bi-calendar-check me-2 text-muted"></i>
+                            <strong>报名截止：</strong>{{ training.registration_deadline or '不限' }}
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <p class="mb-2">
+                            <i class="bi bi-geo-alt me-2 text-muted"></i>
+                            <strong>培训地点：</strong>{{ training.location or '待定' }}
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="mb-2">
+                            <i class="bi bi-person-badge me-2 text-muted"></i>
+                            <strong>讲师/机构：</strong>{{ training.instructor or '待定' }}
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <p class="mb-2">
+                            <i class="bi bi-people me-2 text-muted"></i>
+                            <strong>人数限制：</strong>
+                            {% if training.max_participants == 0 %}
+                                不限
+                            {% else %}
+                                {{ training.max_participants }} 人
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="mb-2">
+                            <i class="bi bi-person me-2 text-muted"></i>
+                            <strong>申请人：</strong>{{ training.applicant.name }}
+                        </p>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <div class="mb-3">
+                    <strong>培训内容描述：</strong>
+                    <div class="mt-2">
+                        {{ training.description or '暂无描述' }}
+                    </div>
+                </div>
+                
+                {% if training.status == 'rejected' and training.approval_comment %}
+                <div class="alert alert-warning">
+                    <strong>驳回原因：</strong>{{ training.approval_comment }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- 报名人员列表 -->
+        {% if enrollments %}
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-people me-2"></i>报名人员 ({{ enrollments|length }}人)
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>姓名</th>
+                            <th>部门</th>
+                            <th>职位</th>
+                            <th>报名时间</th>
+                            {% if current_user.is_admin() %}
+                            <th>操作</th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for e in enrollments %}
+                        <tr>
+                            <td>{{ e.user.name }}</td>
+                            <td>{{ e.user.department or '-' }}</td>
+                            <td>{{ e.user.position or '-' }}</td>
+                            <td>{{ e.enrolled_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                            {% if current_user.is_admin() %}
+                            <td>
+                                {% if e.status == 'enrolled' %}
+                                <a href="{{ url_for('enrollment.attend', id=e.id) }}" 
+                                   class="btn btn-sm btn-outline-success">签到</a>
+                                {% else %}
+                                <span class="text-success">已签到</span>
+                                {% endif %}
+                            </td>
+                            {% endif %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header">操作</div>
+            <div class="card-body">
+                <!-- 报名按钮 -->
+                {% if training.status == 'approved' %}
+                    {% if is_enrolled %}
+                        <button class="btn btn-secondary w-100 mb-2" disabled>
+                            <i class="bi bi-check-lg me-2"></i>已报名
+                        </button>
+                    {% elif training.can_enroll() %}
+                        <a href="{{ url_for('enrollment.create', training_id=training.id) }}" 
+                           class="btn btn-success w-100 mb-2">
+                            <i class="bi bi-plus-lg me-2"></i>立即报名
+                        </a>
+                    {% elif training.is_full() %}
+                        <button class="btn btn-secondary w-100 mb-2" disabled>
+                            <i class="bi bi-x-lg me-2"></i>名额已满
+                        </button>
+                    {% else %}
+                        <button class="btn btn-secondary w-100 mb-2" disabled>
+                            <i class="bi bi-x-lg me-2"></i>报名已截止
+                        </button>
+                    {% endif %}
+                {% endif %}
+                
+                <!-- 申请人操作 -->
+                {% if training.applicant_id == current_user.id %}
+                    {% if training.status == 'draft' %}
+                    <a href="{{ url_for('training.edit', id=training.id) }}" 
+                       class="btn btn-outline-primary w-100 mb-2">
+                        <i class="bi bi-pencil me-2"></i>编辑
+                    </a>
+                    <a href="{{ url_for('training.submit', id=training.id) }}" 
+                       class="btn btn-primary w-100 mb-2"
+                       onclick="return confirm('确定要提交审批吗？')">
+                        <i class="bi bi-send me-2"></i>提交审批
+                    </a>
+                    <a href="{{ url_for('training.delete', id=training.id) }}" 
+                       class="btn btn-outline-danger w-100 mb-2"
+                       onclick="return confirm('确定要删除吗？')">
+                        <i class="bi bi-trash me-2"></i>删除
+                    </a>
+                    {% elif training.status == 'rejected' %}
+                    <a href="{{ url_for('training.edit', id=training.id) }}" 
+                       class="btn btn-outline-primary w-100 mb-2">
+                        <i class="bi bi-pencil me-2"></i>编辑并重新提交
+                    </a>
+                    {% endif %}
+                {% endif %}
+                
+                <!-- 管理员操作 -->
+                {% if current_user.is_admin() and training.status == 'approved' %}
+                <a href="{{ url_for('admin.finish_training', id=training.id) }}" 
+                   class="btn btn-outline-warning w-100 mb-2"
+                   onclick="return confirm('确定要结束该培训吗？')">
+                    <i class="bi bi-check2-all me-2"></i>结束培训
+                </a>
+                {% endif %}
+                
+                <!-- 导出报名名单 -->
+                {% if training.status in ['approved', 'finished'] and enrollments %}
+                <a href="{{ url_for('report.export_enrollments', training_id=training.id) }}" 
+                   class="btn btn-outline-info w-100 mb-2">
+                    <i class="bi bi-download me-2"></i>导出报名名单
+                </a>
+                <a href="{{ url_for('report.attendance_sheet', training_id=training.id) }}" 
+                   class="btn btn-outline-info w-100 mb-2">
+                    <i class="bi bi-printer me-2"></i>打印签到表
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">报名统计</div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-2">
+                    <span>已报名人数</span>
+                    <strong>{{ training.get_enrolled_count() }}</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>名额限制</span>
+                    <strong>
+                        {% if training.max_participants == 0 %}不限
+                        {% else %}{{ training.max_participants }}{% endif %}
+                    </strong>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span>剩余名额</span>
+                    <strong>
+                        {% if training.max_participants == 0 %}不限
+                        {% else %}{{ training.get_available_seats() }}{% endif %}
+                    </strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

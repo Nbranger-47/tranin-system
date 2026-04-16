@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block title %}统计报表 - 培训管理系统{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+<li class="breadcrumb-item active">统计报表</li>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h4>统计报表</h4>
+</div>
+
+<!-- 日期筛选 -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">开始日期</label>
+                <input type="date" class="form-control" name="start_date" value="{{ start_date }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">结束日期</label>
+                <input type="date" class="form-control" name="end_date" value="{{ end_date }}">
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-search me-1"></i>查询
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 统计卡片 -->
+<div class="row mb-4">
+    <div class="col-md-4 mb-3">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-journal-text" style="font-size: 48px; color: #667eea;"></i>
+                <h2 class="mt-3">{{ training_stats.total }}</h2>
+                <p class="text-muted">培训总数</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-person-check" style="font-size: 48px; color: #28a745;"></i>
+                <h2 class="mt-3">{{ enrollment_stats.total }}</h2>
+                <p class="text-muted">报名总数</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-building" style="font-size: 48px; color: #17a2b8;"></i>
+                <h2 class="mt-3">{{ department_stats|length }}</h2>
+                <p class="text-muted">参与部门数</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- 培训状态统计 -->
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="bi bi-pie-chart me-2"></i>培训状态分布
+            </div>
+            <div class="card-body">
+                {% if training_stats.status %}
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>状态</th>
+                            <th>数量</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for status, count in training_stats.status.items() %}
+                        <tr>
+                            <td>
+                                <span class="badge status-{{ status }}">
+                                    {% if status == 'draft' %}草稿
+                                    {% elif status == 'pending' %}待审批
+                                    {% elif status == 'approved' %}已批准
+                                    {% elif status == 'rejected' %}已驳回
+                                    {% elif status == 'finished' %}已结束
+                                    {% else %}{{ status }}{% endif %}
+                                </span>
+                            </td>
+                            <td>{{ count }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="text-center text-muted py-3">暂无数据</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- 部门报名统计 -->
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="bi bi-bar-chart me-2"></i>部门报名统计
+            </div>
+            <div class="card-body">
+                {% if department_stats %}
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>部门</th>
+                            <th>报名人数</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for dept, count in department_stats.items() %}
+                        <tr>
+                            <td>{{ dept or '未设置' }}</td>
+                            <td>{{ count }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="text-center text-muted py-3">暂无数据</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 快捷报表 -->
+<div class="card">
+    <div class="card-header">
+        <i class="bi bi-file-earmark-text me-2"></i>报表导出
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <i class="bi bi-journal-text" style="font-size: 32px; color: #667eea;"></i>
+                        <h6 class="mt-2">培训列表报表</h6>
+                        <a href="{{ url_for('report.training_list') }}" class="btn btn-sm btn-outline-primary mt-2">
+                            查看报表
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <i class="bi bi-person-check" style="font-size: 32px; color: #28a745;"></i>
+                        <h6 class="mt-2">报名明细报表</h6>
+                        <a href="{{ url_for('report.enrollment_list') }}" class="btn btn-sm btn-outline-success mt-2">
+                            查看报表
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <i class="bi bi-download" style="font-size: 32px; color: #17a2b8;"></i>
+                        <h6 class="mt-2">导出Excel</h6>
+                        <a href="{{ url_for('report.export_trainings') }}" class="btn btn-sm btn-outline-info mt-2">
+                            导出培训数据
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

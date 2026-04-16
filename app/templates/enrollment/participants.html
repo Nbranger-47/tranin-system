@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}报名人员 - {{ training.title }}{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+<li class="breadcrumb-item"><a href="{{ url_for('training.list') }}">培训管理</a></li>
+<li class="breadcrumb-item"><a href="{{ url_for('training.detail', id=training.id) }}">{{ training.title }}</a></li>
+<li class="breadcrumb-item active">报名人员</li>
+{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h4><i class="bi bi-people me-2"></i>报名人员 - {{ training.title }}</h4>
+    <div>
+        <a href="{{ url_for('report.attendance', training_id=training.id) }}" class="btn btn-success">
+            <i class="bi bi-file-earmark-excel me-1"></i>导出签到表
+        </a>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-3">
+                <strong>培训时间：</strong>
+                {% if training.start_date %}
+                {{ training.start_date.strftime('%Y-%m-%d') }}
+                {% if training.end_date %}
+                ~ {{ training.end_date.strftime('%Y-%m-%d') }}
+                {% endif %}
+                {% endif %}
+            </div>
+            <div class="col-md-3">
+                <strong>培训地点：</strong>{{ training.location or '-' }}
+            </div>
+            <div class="col-md-3">
+                <strong>报名人数：</strong>{{ enrollments|length }} 人
+            </div>
+            <div class="col-md-3">
+                <strong>最大人数：</strong>{{ training.max_participants or '不限' }}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>序号</th>
+                        <th>姓名</th>
+                        <th>部门</th>
+                        <th>职位</th>
+                        <th>联系电话</th>
+                        <th>报名时间</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for enrollment in enrollments %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ enrollment.user.name }}</td>
+                        <td>{{ enrollment.user.department or '-' }}</td>
+                        <td>{{ enrollment.user.position or '-' }}</td>
+                        <td>{{ enrollment.user.phone or '-' }}</td>
+                        <td>{{ enrollment.enrolled_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td>
+                            {% if enrollment.status == 'enrolled' %}
+                            <span class="badge bg-success">已报名</span>
+                            {% elif enrollment.status == 'attended' %}
+                            <span class="badge bg-primary">已签到</span>
+                            {% elif enrollment.status == 'cancelled' %}
+                            <span class="badge bg-secondary">已取消</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if enrollment.status == 'enrolled' and current_user.is_admin() %}
+                            <a href="{{ url_for('enrollment.attend', id=enrollment.id) }}" class="btn btn-sm btn-outline-primary" title="签到">
+                                <i class="bi bi-check-circle"></i> 签到
+                            </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-4">暂无报名人员</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

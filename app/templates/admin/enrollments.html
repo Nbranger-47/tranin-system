@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}报名明细 - 系统管理{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+<li class="breadcrumb-item"><a href="{{ url_for('admin.index') }}">系统管理</a></li>
+<li class="breadcrumb-item active">报名明细</li>
+{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h4><i class="bi bi-list-check me-2"></i>报名明细</h4>
+</div>
+
+<!-- 筛选 -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-3">
+                <input type="text" name="keyword" class="form-control" placeholder="培训标题/姓名" value="{{ keyword }}">
+            </div>
+            <div class="col-md-2">
+                <select name="status" class="form-select">
+                    <option value="">全部状态</option>
+                    <option value="enrolled" {% if status == 'enrolled' %}selected{% endif %}>已报名</option>
+                    <option value="attended" {% if status == 'attended' %}selected{% endif %}>已签到</option>
+                    <option value="cancelled" {% if status == 'cancelled' %}selected{% endif %}>已取消</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-search me-1"></i>筛选</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 报名列表 -->
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>培训标题</th>
+                        <th>报名人</th>
+                        <th>部门</th>
+                        <th>联系电话</th>
+                        <th>报名时间</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in enrollments.items %}
+                    <tr>
+                        <td>
+                            <a href="{{ url_for('training.detail', id=item.training.id) }}">{{ item.training.title }}</a>
+                        </td>
+                        <td>{{ item.user.name }}</td>
+                        <td>{{ item.user.department or '-' }}</td>
+                        <td>{{ item.user.phone or '-' }}</td>
+                        <td>{{ item.enrolled_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td>
+                            {% if item.status == 'enrolled' %}
+                            <span class="badge bg-success">已报名</span>
+                            {% elif item.status == 'attended' %}
+                            <span class="badge bg-primary">已签到</span>
+                            {% elif item.status == 'cancelled' %}
+                            <span class="badge bg-secondary">已取消</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{{ url_for('training.detail', id=item.training.id) }}" class="btn btn-outline-primary" title="查看培训">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                {% if item.status == 'enrolled' %}
+                                <a href="{{ url_for('enrollment.attend', id=item.id) }}" class="btn btn-outline-success" title="签到">
+                                    <i class="bi bi-check-circle"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">暂无报名数据</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- 分页 -->
+        {% if enrollments.pages > 1 %}
+        <nav class="mt-3">
+            <ul class="pagination justify-content-center">
+                {% if enrollments.has_prev %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('admin.enrollments', page=enrollments.prev_num, keyword=keyword, status=status) }}">上一页</a>
+                </li>
+                {% endif %}
+                
+                {% for p in enrollments.iter_pages() %}
+                    {% if p %}
+                    <li class="page-item {{ 'active' if p == enrollments.page }}">
+                        <a class="page-link" href="{{ url_for('admin.enrollments', page=p, keyword=keyword, status=status) }}">{{ p }}</a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled"><span class="page-link">...</span></li>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if enrollments.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('admin.enrollments', page=enrollments.next_num, keyword=keyword, status=status) }}">下一页</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

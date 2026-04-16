@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}审批历史 - 培训管理系统{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+<li class="breadcrumb-item"><a href="{{ url_for('approval.list') }}">待审批列表</a></li>
+<li class="breadcrumb-item active">审批历史</li>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h4>审批历史</h4>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if approvals.items %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>培训名称</th>
+                        <th>培训时间</th>
+                        <th>申请人</th>
+                        <th>审批结果</th>
+                        <th>审批意见</th>
+                        <th>审批时间</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for approval in approvals.items %}
+                    <tr>
+                        <td>
+                            <a href="{{ url_for('training.detail', id=approval.training.id) }}">
+                                {{ approval.training.title }}
+                            </a>
+                        </td>
+                        <td>{{ approval.training.start_date }} 至 {{ approval.training.end_date }}</td>
+                        <td>{{ approval.training.applicant.name }}</td>
+                        <td>
+                            <span class="badge {% if approval.status == 'approved' %}bg-success{% else %}bg-danger{% endif %}">
+                                {{ approval.get_status_display() }}
+                            </span>
+                        </td>
+                        <td>{{ approval.comment or '-' }}</td>
+                        <td>{{ approval.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- 分页 -->
+        {% if approvals.pages > 1 %}
+        <nav class="mt-3">
+            <ul class="pagination justify-content-center">
+                {% if approvals.has_prev %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('approval.history', page=approvals.prev_num) }}">
+                        上一页
+                    </a>
+                </li>
+                {% endif %}
+                
+                {% for p in approvals.iter_pages() %}
+                    {% if p %}
+                    <li class="page-item {% if p == approvals.page %}active{% endif %}">
+                        <a class="page-link" href="{{ url_for('approval.history', page=p) }}">{{ p }}</a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled"><span class="page-link">...</span></li>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if approvals.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('approval.history', page=approvals.next_num) }}">
+                        下一页
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+        
+        {% else %}
+        <div class="text-center text-muted py-5">
+            <i class="bi bi-clock-history" style="font-size: 64px;"></i>
+            <p class="mt-3">暂无审批记录</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

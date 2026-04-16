@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - 培训管理系统{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">{{ title }}</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="">
+                        {{ form.hidden_tag() }}
+                        
+                        <!-- 基本信息 -->
+                        <h6 class="text-primary mb-3 pb-2 border-bottom">基本信息</h6>
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <label class="form-label">培训标题 <span class="text-danger">*</span></label>
+                                {{ form.title(class="form-control") }}
+                                {% if form.title.errors %}
+                                <div class="text-danger small mt-1">{{ form.title.errors[0] }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">培训类型</label>
+                                {{ form.training_type(class="form-select") }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">培训分类</label>
+                                {{ form.category(class="form-select") }}
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <label class="form-label">培训内容描述</label>
+                                {{ form.description(class="form-control", rows="4") }}
+                            </div>
+                        </div>
+                        
+                        <!-- 时间信息 -->
+                        <h6 class="text-primary mb-3 pb-2 border-bottom mt-4">时间信息</h6>
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label">培训开始日期 <span class="text-danger">*</span></label>
+                                {{ form.start_date(class="form-control", type="date") }}
+                                {% if form.start_date.errors %}
+                                <div class="text-danger small mt-1">{{ form.start_date.errors[0] }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">培训结束日期 <span class="text-danger">*</span></label>
+                                {{ form.end_date(class="form-control", type="date") }}
+                                {% if form.end_date.errors %}
+                                <div class="text-danger small mt-1">{{ form.end_date.errors[0] }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">报名截止时间</label>
+                                {{ form.registration_deadline(class="form-control", type="datetime-local") }}
+                                <small class="text-muted">精确到时分</small>
+                            </div>
+                        </div>
+                        
+                        <!-- 地点与容量 -->
+                        <h6 class="text-primary mb-3 pb-2 border-bottom mt-4">地点与容量</h6>
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label">培训地点</label>
+                                {{ form.location(class="form-control") }}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">培训讲师/机构</label>
+                                {{ form.instructor(class="form-control") }}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">人数上限</label>
+                                {{ form.max_participants(class="form-control", placeholder="默认99人") }}
+                                {% if form.max_participants.errors %}
+                                <div class="text-danger small mt-1">{{ form.max_participants.errors[0] }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- 审批信息 -->
+                        <h6 class="text-primary mb-3 pb-2 border-bottom mt-4">审批信息</h6>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">审批人</label>
+                                {{ form.approver_id(class="form-select") }}
+                                <small class="text-muted">选择您所在部门的领导进行审批</small>
+                            </div>
+                        </div>
+                        
+                        <!-- 提交按钮 -->
+                        <div class="row mt-4">
+                            <div class="col-12 text-end">
+                                <a href="{{ url_for('training.list') }}" class="btn btn-secondary me-2">取消</a>
+                                {{ form.submit(class="btn btn-primary") }}
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
